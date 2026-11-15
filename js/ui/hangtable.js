@@ -13,9 +13,9 @@
    견주기는 core/diff.js 의 buildComparison 이 만든 줄(row)을 그대로 받는다.
    항끼리는 번호가 같으면 짝짓고, 번호가 밀린 것은 글이 닮은 쪽과 짝짓는다.
    ============================================================ */
-import { wordDiff } from "../core/textdiff.js?v=20261112a";
-import { writeXlsx } from "../core/xlsx.js?v=20261112a";
-import { esc } from "./html.js?v=20261112a";
+import { wordDiff } from "../core/textdiff.js?v=20261116a";
+import { writeXlsx } from "../core/xlsx.js?v=20261116a";
+import { esc } from "./html.js?v=20261116a";
 
 const HANG = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳";
 const NL = "\n";

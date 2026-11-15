@@ -1,17 +1,17 @@
 /* ============================================================
    ui/compare.js — 신구대조표 화면 (예전 이름: 개정 전후 비교표)
    ============================================================ */
-import { buildComparison, KIND_LIST, kindLabel } from "../core/diff.js?v=20261112a";
-import { writeXlsx } from "../core/xlsx.js?v=20261112a";
-import * as M from "../core/model.js?v=20261112a";
-import { regFingerprint } from "../core/xrefs.js?v=20261112a";
-import { buildAmendment } from "../core/amend.js?v=20261112a";
-import { buildSupplement, EFFECT_KINDS, topTitles } from "../core/supplement.js?v=20261112a";
+import { buildComparison, KIND_LIST, kindLabel } from "../core/diff.js?v=20261116a";
+import { writeXlsx } from "../core/xlsx.js?v=20261116a";
+import * as M from "../core/model.js?v=20261116a";
+import { regFingerprint } from "../core/xrefs.js?v=20261116a";
+import { buildAmendment } from "../core/amend.js?v=20261116a";
+import { buildSupplement, EFFECT_KINDS, topTitles } from "../core/supplement.js?v=20261116a";
 import { stripImgTags, imgIdsIn, toHtml, fitTable }
-  from "../core/objects.js?v=20261112a";
-import { esc, fmtDate } from "./html.js?v=20261112a";
+  from "../core/objects.js?v=20261116a";
+import { esc, fmtDate } from "./html.js?v=20261116a";
 import { pickByTopic, hangBlock, hangTbody, hangPageHtml, hangXlsx }
-  from "./hangtable.js?v=20261112a";
+  from "./hangtable.js?v=20261116a";
 
 const KIND_CLASS = {
   "신설": "k-new", "삭제": "k-del", "이동": "k-mov", "이관": "k-xfer",
@@ -836,7 +836,7 @@ td.why{font-size:9pt;line-height:1.65;word-break:keep-all}
     const old = btn ? btn.textContent : "";
     if (btn) { btn.disabled = true; btn.textContent = "짓는 중…"; }
     try {
-      const { buildCompareHwpx } = await import("../core/hwpxcompare.js?v=20261112a");
+      const { buildCompareHwpx } = await import("../core/hwpxcompare.js?v=20261116a");
       // 대비표에 싣는 것은 조문뿐이다 — 양식이 조문 대비표다
       const rows = this._officialRows(this.result.rows);
       if (!rows.length) throw new Error("대비표에 실을 조문이 없습니다.");

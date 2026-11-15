@@ -28,8 +28,8 @@
 
    DOM 을 모른다.
    ============================================================ */
-import * as M from "./model.js?v=20261112a";
-import { eul, ro, iga } from "./amend.js?v=20261112a";
+import * as M from "./model.js?v=20261116a";
+import { eul, ro, iga } from "./amend.js?v=20261116a";
 
 /* ---------- 시행일 ---------- */
 

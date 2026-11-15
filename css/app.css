@@ -1146,3 +1146,20 @@ a.cite.anx:hover { background: var(--link-bg); }
 #cmpTable tbody.hang tr.jo-first td { border-top: 2px solid #44585F; }
 #cmpTable tbody.hang td { white-space: normal; }
 .cmp-bar2 label.topic input { margin-left: 4px; }
+
+/* 구조 마인드맵 (ui/mindmap.js) */
+.mm-bar{display:flex;align-items:center;gap:12px;font-size:12px}
+.mm-bar .mm-ver{color:#5b6670}
+.mm-bar .mm-mode{display:inline-flex;gap:2px}
+.mm-bar .mm-mode .on{background:var(--ink);color:#fff}
+.mm-bar .mm-sp{flex:1}
+.mm-body{padding:12px 16px;background:#fcfcfb}
+.mm-svg{display:block;margin:0 auto;width:100%;min-width:1150px;height:auto}
+.mm-svg .mm-flows path{transition:stroke-opacity .15s}
+.mm-svg.mm-focus .mm-flows path{stroke-opacity:.08}
+.mm-svg.mm-focus .mm-flows path.on{stroke-opacity:.85}
+.mm-svg.mm-jo.mm-focus .mm-flows path.on{stroke-width:2.4}
+.mm-svg .mm-ch{cursor:default}
+.mm-svg .mm-go{cursor:pointer}
+.mm-svg .mm-go:hover text{text-decoration:underline}
+.mm-empty{padding:24px;color:#5b6670}

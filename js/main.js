@@ -1,34 +1,35 @@
 /* ============================================================
    main.js — 앱 조립 (1단계 프로토타입)
    ============================================================ */
-import * as M from "./core/model.js?v=20261112a";
-import { Project } from "./core/project.js?v=20261112a";
-import * as FS from "./adapters/fileio.js?v=20261112a";
-import * as AUTO from "./adapters/autosave.js?v=20261112a";
-import { TreeView } from "./ui/tree.js?v=20261112a";
-import { DetailPanel, MAX_MB, setWord } from "./ui/detail.js?v=20261112a";
-import { CompareView } from "./ui/compare.js?v=20261112a";
-import { VersionsView } from "./ui/versions.js?v=20261112a";
-import { HistoryView } from "./ui/history.js?v=20261112a";
-import { ShareView, AUTOPUSH } from "./ui/share.js?v=20261112a";
-import { ValidateView } from "./ui/validate.js?v=20261112a";
-import { RefPicker } from "./ui/refpicker.js?v=20261112a";
-import { AIView } from "./ui/ai.js?v=20261112a";
-import { CiteCheckView } from "./ui/citecheck.js?v=20261112a";
-import { TermsView } from "./ui/terms.js?v=20261112a";
-import { scanCitations, neededDocs, gradeAll } from "./core/citecheck.js?v=20261112a";
-import * as GH from "./adapters/github.js?v=20261112a";
-import { extractLines } from "./core/importer.js?v=20261112a";
-import { buildAuto, buildStructure } from "./core/structure.js?v=20261112a";
-import * as SRC from "./core/srcfp.js?v=20261112a";
-import { translateTree, DICT_SIZE } from "./core/translate.js?v=20261112a";
-import { ObjectStore, fitTable, imgIdsIn } from "./core/objects.js?v=20261112a";
-import { loadTargets, allTargets, targetById, firstTarget, nextRevLabel, verPrefixOf } from "./core/targets.js?v=20261112a";
-import { regFingerprint, TERM_RULES } from "./core/xrefs.js?v=20261112a";
-import { setRegulation as setAIRegulation } from "./core/aitasks.js?v=20261112a";
-import { fmtDate } from "./ui/html.js?v=20261112a";
-import { printReg, regHtml } from "./ui/printdoc.js?v=20261112a";
-import { askYesNo, askBox } from "./ui/ask.js?v=20261112a";
+import * as M from "./core/model.js?v=20261116a";
+import { Project } from "./core/project.js?v=20261116a";
+import * as FS from "./adapters/fileio.js?v=20261116a";
+import * as AUTO from "./adapters/autosave.js?v=20261116a";
+import { TreeView } from "./ui/tree.js?v=20261116a";
+import { DetailPanel, MAX_MB, setWord } from "./ui/detail.js?v=20261116a";
+import { CompareView } from "./ui/compare.js?v=20261116a";
+import { VersionsView } from "./ui/versions.js?v=20261116a";
+import { HistoryView } from "./ui/history.js?v=20261116a";
+import { ShareView, AUTOPUSH } from "./ui/share.js?v=20261116a";
+import { ValidateView } from "./ui/validate.js?v=20261116a";
+import { RefPicker } from "./ui/refpicker.js?v=20261116a";
+import { AIView } from "./ui/ai.js?v=20261116a";
+import { CiteCheckView } from "./ui/citecheck.js?v=20261116a";
+import { TermsView } from "./ui/terms.js?v=20261116a";
+import { MindmapView } from "./ui/mindmap.js?v=20261116a";
+import { scanCitations, neededDocs, gradeAll } from "./core/citecheck.js?v=20261116a";
+import * as GH from "./adapters/github.js?v=20261116a";
+import { extractLines } from "./core/importer.js?v=20261116a";
+import { buildAuto, buildStructure } from "./core/structure.js?v=20261116a";
+import * as SRC from "./core/srcfp.js?v=20261116a";
+import { translateTree, DICT_SIZE } from "./core/translate.js?v=20261116a";
+import { ObjectStore, fitTable, imgIdsIn } from "./core/objects.js?v=20261116a";
+import { loadTargets, allTargets, targetById, firstTarget, nextRevLabel, verPrefixOf } from "./core/targets.js?v=20261116a";
+import { regFingerprint, TERM_RULES } from "./core/xrefs.js?v=20261116a";
+import { setRegulation as setAIRegulation } from "./core/aitasks.js?v=20261116a";
+import { fmtDate } from "./ui/html.js?v=20261116a";
+import { printReg, regHtml } from "./ui/printdoc.js?v=20261116a";
+import { askYesNo, askBox } from "./ui/ask.js?v=20261116a";
 
 const $ = (s) => document.querySelector(s);
 const NL = "\n";
@@ -95,6 +96,11 @@ const history = new HistoryView(project, {
     if (versionId && versionId !== project.currentId) project.switchVersion(versionId);
     jumpToNode(nodeId);
   },
+});
+
+const mindmap = new MindmapView(project, {
+  onJump: (id) => jumpToNode(id),
+  targetId: () => scopedTargetId() || project.activeTargetId,
 });
 
 function jumpToNode(nodeId) {
@@ -196,7 +202,7 @@ async function gatherForDownload(reg) {
     if (up && /\.hwpx?$/i.test(up.name || "")) {
       try {
         const [{ annexXmlFromHwpx, assetBuffer }, { parseXml }] = await Promise.all([
-          import("./core/annexhwpx.js?v=20261112a"), import("./core/objects.js?v=20261112a"),
+          import("./core/annexhwpx.js?v=20261116a"), import("./core/objects.js?v=20261116a"),
         ]);
         const o = parseXml(await annexXmlFromHwpx(await assetBuffer(up), {
           key: n.legacyNo || "", gubun: n.annexRef.gubun || "별표",
@@ -671,7 +677,7 @@ async function partToHwpx(node, reg) {
     : `제${node.no}${node.level}`;
   busy("한/글 문서를 짓는 중…");
   try {
-    const { buildDraftHwpx } = await import("./core/hwpxdraft.js?v=20261112a");
+    const { buildDraftHwpx } = await import("./core/hwpxdraft.js?v=20261116a");
     const url = new URL("kit/양식/01.개정안/[양식] 규정 개정(안).hwpx", document.baseURI).href;
     /* 마디 하나를 규정인 척 감싸 넘긴다 —— 제목 줄에 어디를 떼어 온
        것인지 적어 두어야 한/글에서 보고도 알 수 있다. */
@@ -1983,6 +1989,7 @@ async function doCommand(cmd) {
     }
     case "versions": versions.open(); break;
     case "history": history.open(); break;
+    case "mindmap": mindmap.open(); break;
     /* [✦AI] 는 화면 가운데 큰 창으로 띄운다. 개정안 창 아래 붙박이(#aiDock)에
        붙이면 화면이 좁을 때 접혀 보이지 아니하여, 눌러도 뜨지 아니한 줄 안다.
        [보고서] 가 쓰던 길(popup)을 그대로 쓴다. */
@@ -2051,7 +2058,7 @@ async function doCommand(cmd) {
       const onlyName = only ? (project.regNode(only)?.short || "") : "";
       busy(`${onlyName || "개정 대상 규정(3종)"} 보고서를 작성 중…`);
       try {
-        const { buildReport } = await import("./ui/report.js?v=20261112a");
+        const { buildReport } = await import("./ui/report.js?v=20261116a");
         const r = await buildReport(project, { targetId: only });
         const url = URL.createObjectURL(r.blob);
         const a = document.createElement("a");
@@ -2188,7 +2195,7 @@ ${r.warning}` : ""),
       if (!reg) { toast("이 판에는 그 규정의 개정안이 없습니다.", 4000); break; }
       busy("한/글 문서를 짓는 중…");
       try {
-        const { buildDraftHwpx } = await import("./core/hwpxdraft.js?v=20261112a");
+        const { buildDraftHwpx } = await import("./core/hwpxdraft.js?v=20261116a");
         const url = new URL("kit/양식/01.개정안/[양식] 규정 개정(안).hwpx",
                             document.baseURI).href;
         const got = await buildDraftHwpx(reg, url, {
