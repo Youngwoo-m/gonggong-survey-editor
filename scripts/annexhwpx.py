@@ -244,6 +244,7 @@ class Builder:
         self.doc.save_to_path(dst)
         _fix_orientation(dst)
         _left_align_cells(dst, self.left_pr)
+        _split_long_tables(dst)
         if fixns:
             fixns(dst)
         return dst
@@ -306,6 +307,59 @@ def _left_align_cells(path, left_pr):
             o.writestr(n, blobs[n],
                        _zip.ZIP_STORED if n == "mimetype" else _zip.ZIP_DEFLATED)
     _sh.move(tmp, path)
+
+
+def _split_long_tables(path, over=10):
+    """행이 많은 표는 '글자처럼 취급'을 풀고 머리행을 반복한다 (formfill.retable 과 같은 잣대).
+
+    add_table 은 표를 글자처럼 취급(treatAsChar="1")하여 짓는다. 한/글은 그런 표를
+    쪽 경계에서 쪼개지 못하여, 한 쪽에 못 들어갈 만큼 길면 넘치는 행이 잘린다
+    (별표 17 성과패키지 표의 마지막 행이 PDF 에서 보이지 아니하였다, 2026-12-05).
+    쪽 나눔은 행 경계에서 하도록 pageBreak 를 TABLE 로 둔다. CELL 이면 한 행이
+    쪽 경계에서 반으로 갈려 머리행 글자가 두 쪽에 나뉘었다."""
+    import re as _re
+    import shutil as _sh
+    import zipfile as _zip
+    with _zip.ZipFile(path) as z:
+        names = z.namelist()
+        blobs = {n: z.read(n) for n in names}
+    sec = next((n for n in names
+                if _re.match(r"Contents/section\d+\.xml$", n)), None)
+    if not sec:
+        return 0
+    x = blobs[sec].decode("utf-8")
+    out, i, hit = [], 0, 0
+    while True:
+        s = x.find("<hp:tbl ", i)
+        if s < 0:
+            out.append(x[i:])
+            break
+        e = _match_close(x, s + len("<hp:tbl "), "<hp:tbl ", "</hp:tbl>")
+        e += len("</hp:tbl>")
+        out.append(x[i:s])
+        t = x[s:e]
+        head = t[:t.find(">") + 1]
+        m = _re.search(r'rowCnt="(\d+)"', head)
+        if m and int(m.group(1)) > over:
+            k = t.find("<hp:tr")          # 표 자신의 sz, pos 는 첫 행 앞에 있다
+            pre = t[:k].replace('repeatHeader="0"', 'repeatHeader="1"', 1)
+            pre = pre.replace('<hp:pos treatAsChar="1"', '<hp:pos treatAsChar="0"', 1)
+            # 셀 단위로 나누면(CELL) 한 행이 쪽 경계에서 반으로 갈린다 — 행 경계에서 나눈다
+            pre = pre.replace('pageBreak="CELL"', 'pageBreak="TABLE"', 1)
+            t = pre + t[k:]
+            hit += 1
+        out.append(t)
+        i = e
+    if not hit:
+        return 0
+    blobs[sec] = "".join(out).encode("utf-8")
+    tmp = path + ".tmp"
+    with _zip.ZipFile(tmp, "w") as o:
+        for n in names:
+            o.writestr(n, blobs[n],
+                       _zip.ZIP_STORED if n == "mimetype" else _zip.ZIP_DEFLATED)
+    _sh.move(tmp, path)
+    return hit
 
 
 MIN_ROW = 2000          # 칸의 밑높이 (한 줄)
