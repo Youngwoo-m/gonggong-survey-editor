@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<table id="t4316n" article="성과 유형별 성과패키지의 구성" rows="17" cols="3" source="2025년 전략수립 연구보고서">
+<table id="t4316n" article="성과 유형별 성과패키지의 구성" rows="18" cols="3" source="2025년 전략수립 연구보고서">
   <row>
     <cell col="0" row="0" header="1">측량 유형</cell>
     <cell col="1" row="0" header="1">성과패키지에 담는 성과 등</cell>
@@ -61,28 +61,33 @@
     <cell col="2" row="11">없음(개정안 제142조)</cell>
   </row>
   <row>
-    <cell col="0" row="12">지상라이다측량(신설)</cell>
-    <cell col="1" row="12">원시데이터 및 관련 자료 / 기준점데이터 / 기타 성과데이터 / 관측위치도 / 성과보정 관련 자료 / 정확도 관리표 / 품질평가표 / 메타데이터 / 그 밖의 자료</cell>
-    <cell col="2" row="12">지상라이다 지침 제29조</cell>
+    <cell col="0" row="12">도로 현황측량(신설)</cell>
+    <cell col="1" row="12">작업계획서 / 기준점 및 검사점 성과 / 관측기록부 / 계산부 / 제153조제12항 각 호의 성과 / 품질평가표 / 메타데이터 / 그 밖의 자료</cell>
+    <cell col="2" row="12">없음(개정안 제153조)</cell>
   </row>
   <row>
-    <cell col="0" row="13">(비고) 1. 작업방법에 따라 일부를 생략하거나 더할 수 있다. 이 경우 시행자의 지시 또는 승인을 받는다.</cell>
-    <cell col="1" row="13"></cell>
-    <cell col="2" row="13"></cell>
+    <cell col="0" row="13">지상라이다측량(신설)</cell>
+    <cell col="1" row="13">원시데이터 및 관련 자료 / 기준점데이터 / 기타 성과데이터 / 관측위치도 / 성과보정 관련 자료 / 정확도 관리표 / 품질평가표 / 메타데이터 / 그 밖의 자료</cell>
+    <cell col="2" row="13">지상라이다 지침 제29조</cell>
   </row>
   <row>
-    <cell col="0" row="14">(비고) 2. 수치데이터로 수집한 성과 등은 전자적 방식으로 제출한다.</cell>
+    <cell col="0" row="14">(비고) 1. 작업방법에 따라 일부를 생략하거나 더할 수 있다. 이 경우 시행자의 지시 또는 승인을 받는다.</cell>
     <cell col="1" row="14"></cell>
     <cell col="2" row="14"></cell>
   </row>
   <row>
-    <cell col="0" row="15">(비고) 3. 지하시설물측량의 목록정보는 「국가공간정보 기본법」 제23조제1항에 따라 작성한다.</cell>
+    <cell col="0" row="15">(비고) 2. 수치데이터로 수집한 성과 등은 전자적 방식으로 제출한다.</cell>
     <cell col="1" row="15"></cell>
     <cell col="2" row="15"></cell>
   </row>
   <row>
-    <cell col="0" row="16">(비고) 4. 토지구획정리측량은 시행자가 지정하여 측량용역 보고서를 작성하는 경우 성과품의 일부 또는 전부를 보고서에 포함시킬 수 있다.</cell>
+    <cell col="0" row="16">(비고) 3. 지하시설물측량의 목록정보는 「국가공간정보 기본법」 제23조제1항에 따라 작성한다.</cell>
     <cell col="1" row="16"></cell>
     <cell col="2" row="16"></cell>
+  </row>
+  <row>
+    <cell col="0" row="17">(비고) 4. 토지구획정리측량은 시행자가 지정하여 측량용역 보고서를 작성하는 경우 성과품의 일부 또는 전부를 보고서에 포함시킬 수 있다.</cell>
+    <cell col="1" row="17"></cell>
+    <cell col="2" row="17"></cell>
   </row>
 </table>
