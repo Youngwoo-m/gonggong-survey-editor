@@ -32,7 +32,9 @@ from hwprender import render                      # noqa: E402
 
 # (파일, 규정 이름, 판마다의 미리보기ㆍ파일 자리)
 TARGETS = [
-    ("draft2025.json", "공공측량 작업규정", ["work"]),
+    # 2판은 work2 에 짓는다. 한 자리를 함께 쓰면 나중에 지은 판이 앞 판의
+    # 파일을 덮어, 1판 세트에 2판 별표가 담긴다 (2026-12-06, 별표 17)
+    ("draft2025.json", "공공측량 작업규정", ["work", "work2"]),
     ("draft_simsa.json", "측량성과 심사수탁기관의 심사업무 및 지정절차 등에 관한 규정", ["review"]),
     ("draft_uav.json", "무인비행장치 측량 작업규정", ["draftUav", "draftUav2"]),
 ]
