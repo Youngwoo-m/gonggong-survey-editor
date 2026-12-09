@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 """작업규정 개정안에서 고른 조만 항별 신구대조표(전문 수록, A3 가로, 쪽 번호)로 짓는다.
 「작업규정_항별_신구대조표_A3.hwpx」 와 같은 양식.
-python scripts/topic_a3.py <term|safety|level|gnss|nrtk|road> <out.hwpx>
+python scripts/topic_a3.py <term|safety|safety2|level|gnss|nrtk|road> <out.hwpx>
 
   term    용어 변경 조문
-  safety  안전관리 조문
+  safety  안전관리 조문 (1판)
+  safety2 안전관리 조문 (2판 next[0], 제226조부터 제238조까지)
   level   공공수준점측량 조문
   gnss    GNSS, RTK 등이 든 조문
   nrtk    네트워크 RTK 측량 조문
@@ -94,6 +95,14 @@ elif kind == "safety":
     pick = [x for x in arts if (not deleted(x) and 224 <= no(x) <= 236)
             or (deleted(x) and x.get("legacyNo") in OLD)]
     label = "안전관리 조문"
+elif kind == "safety2":
+    # 2판(next[0])의 제6편 안전관리. 2판은 제142조와 제153조가 신설되어 번호가 둘 밀림.
+    # 별표 51(안전관리비 계상 요율) 삭제와 제231조의 「측량대가의 기준」 연계를 담는다 (2026-12-09)
+    OLD = {"제%d조" % n for n in range(169, 179)}
+    a2 = [x for _d, x in walk(D["next"][0]["tree"]) if x.get("level") == "조" and not x.get("annexRef")]
+    pick = [x for x in a2 if (not deleted(x) and 226 <= no(x) <= 238)
+            or (deleted(x) and x.get("legacyNo") in OLD)]
+    label = "안전관리 조문, 개정안 2버전"
 elif kind == "level":
     OLD = {"제%d조" % n for n in range(32, 44)}       # 현행 제2편 제3장 공공수준점측량
     pick = [x for x in arts if (not deleted(x) and 48 <= no(x) <= 54)
