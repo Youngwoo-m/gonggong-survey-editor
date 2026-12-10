@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<table id="t4321" article="별표 58 드론레이저측량의 점밀도와 정확도 기준" rows="6" cols="6" source="드론레이저측량 조문 초안(2026. 12. 6.)">
+  <row>
+    <cell col="0" row="0" header="1">성과의 용도</cell>
+    <cell col="1" row="0" header="1">전체 점 밀도(제곱미터당)</cell>
+    <cell col="2" row="0" header="1">지면점 밀도(제곱미터당)</cell>
+    <cell col="3" row="0" header="1">비식생 수직정확도(평균제곱근오차)</cell>
+    <cell col="4" row="0" header="1">식생 수직정확도(평균제곱근오차)</cell>
+    <cell col="5" row="0" header="1">수평정확도(평균제곱근오차)</cell>
+  </row>
+  <row>
+    <cell col="0" row="1">1. 점군(용도를 따로 정하지 아니한 경우)</cell>
+    <cell col="1" row="1">제121조제2항의 등급에서 고른 값 이상</cell>
+    <cell col="2" row="1">○○</cell>
+    <cell col="3" row="1">○○</cell>
+    <cell col="4" row="1">산정하여 적음</cell>
+    <cell col="5" row="1">○○</cell>
+  </row>
+  <row>
+    <cell col="0" row="2">2. 지면 자료, 수치표고모형, 등고선</cell>
+    <cell col="1" row="2">○○점 이상(안: 10점)</cell>
+    <cell col="2" row="2">○○점 이상</cell>
+    <cell col="3" row="2">○○미터 이내(안: 0.10미터)</cell>
+    <cell col="4" row="2">○○(안: 산정하여 적음)</cell>
+    <cell col="5" row="2">○○</cell>
+  </row>
+  <row>
+    <cell col="0" row="3">3. 지형도 1/500</cell>
+    <cell col="1" row="3">○○점 이상(안: 400점)</cell>
+    <cell col="2" row="3">○○</cell>
+    <cell col="3" row="3">제90조에 따름</cell>
+    <cell col="4" row="3">산정하여 적음</cell>
+    <cell col="5" row="3">제90조에 따름</cell>
+  </row>
+  <row>
+    <cell col="0" row="4">4. 지형도 1/1,000</cell>
+    <cell col="1" row="4">○○점 이상(안: 100점)</cell>
+    <cell col="2" row="4">○○</cell>
+    <cell col="3" row="4">제90조에 따름</cell>
+    <cell col="4" row="4">산정하여 적음</cell>
+    <cell col="5" row="4">제90조에 따름</cell>
+  </row>
+  <row>
+    <cell col="0" row="5">5. 정밀 구조물(교량, 제방, 시설물 등의 형상)</cell>
+    <cell col="1" row="5">○○</cell>
+    <cell col="2" row="5">○○</cell>
+    <cell col="3" row="5">○○</cell>
+    <cell col="4" row="5">○○</cell>
+    <cell col="5" row="5">○○</cell>
+  </row>
+</table>
