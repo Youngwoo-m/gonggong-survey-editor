@@ -13,8 +13,10 @@ r"""개정안 2판(next[0])의 본문, 제목과 개정 사유에 남은 가운�
   3. 쉼표로 이어지는 목록 안의 한 항목이거나 쉼표가 뜻을 흐리는 것은 「와, 과」로 바꾼다
      (「도로ㆍ교통 인접 환경」은 「도로와 교통 인접 환경」). 줄임말은 풀어 쓴다
      (「시ㆍ종점」은 「시점과 종점」).
-  4. 서식의 〔 〕 적는 보기에서 칸을 가르는 「 · 」는, 별지의 표 머리(┌ ├ └)를 따르는 줄이면
-     「 │ 」로, 그 밖에는 쉼표로(그 줄에 쉼표가 이미 있으면 「;」로) 바꾼다.
+  4. 서식의 〔 〕 적는 보기에서 칸을 가르는 「 · 」는 쉼표로(그 줄에 쉼표가 이미 있으면 「;」로)
+     바꾼다. 다만 별지의 표 머리(┌ ├ └)를 따르는 표 줄의 「 · 」는 scripts\annexdoc.py 가
+     칸을 가르는 기호이므로 그대로 둔다(바꾸면 hwpx 를 다시 지을 때 표가 서지 아니함).
+     2026-12-10 첫 적용 때 「 │ 」로 바꾼 것은 --write 를 다시 하면 「 · 」로 되돌린다.
 
   남기는 것(보고 대상)
   - 법령, 고시 원문 표기: 「훈령ㆍ예규 등의 발령 및 관리에 관한 규정」, 「산업안전보건기준에
@@ -127,6 +129,7 @@ def conv_token(tok, line):
 
 
 ROW_NODES = ("nanx-별지-1", "nanx-별지-2", "nanx-별지-3")
+ROWSEP = "\x02"
 
 
 def conv_brackets(text, nid, log):
@@ -142,15 +145,19 @@ def conv_brackets(text, nid, log):
         new_lines = []
         for ln in blk.split("\n"):
             if row:
-                sep = " │ "
+                # 별지 표 줄의 「 · 」는 scripts\annexdoc.py 가 칸을 가르는 기호라 둔다
+                ln2 = re.sub(r" ·(?= |$)", ROWSEP, ln)
             else:
                 sep = "; " if "," in ln else ", "
-            ln2 = re.sub(r" · ", sep, ln)
-            ln2 = re.sub(r" ·$", sep.rstrip(), ln2)
+                ln2 = re.sub(r" · ", sep, ln)
+                ln2 = re.sub(r" ·$", sep.rstrip(), ln2)
             new_lines.append(ln2)
         nb = "\n".join(new_lines)
+        if row:
+            log.append(("표 칸 가름(남김)", blk, blk.count("·")))
+        elif nb != blk:
+            log.append(("칸 가름 쉼표", blk, nb))
         if nb != blk:
-            log.append(("칸 가름 " + ("│" if row else "쉼표"), blk, nb))
             out.append(text[pos:m.start()])
             out.append(nb)
             pos = m.end()
@@ -189,7 +196,7 @@ def convert(text, nid, log, held):
     text = "\n".join(lines)
     # 4. 가린 자리를 되돌린다
     text = re.sub(r"\x00(\d+)\x01", lambda m: masks[int(m.group(1))], text)
-    return text
+    return text.replace(ROWSEP, " ·")
 
 
 def nodes_of(tree):
@@ -229,7 +236,32 @@ def main():
     v2 = doc["next"][0]
     nodes = nodes_of(v2["tree"])
     if "통합되거나 삭제되어" in raw and "통합ㆍ삭제되어" not in json.dumps(v2, ensure_ascii=False):
-        print("멈춤: 이미 적용되었음")
+        # 첫 적용(2026-12-10) 때 별지 표 줄의 칸 가름을 「 │ 」로 바꾼 것을 「 · 」로 되돌린다
+        fixed = 0
+        for n in nodes:
+            if n.get("id") not in ROW_NODES:
+                continue
+            b = n["body"]
+
+            def back(m):
+                return re.sub(r" │(?= |$)", " ·", m.group(), flags=re.M)
+            nb = re.sub(r"〔[^〔〕]*〕", back, b)
+            fixed += b.count("│") - nb.count("│")
+            n["body"] = nb
+        if not fixed:
+            print("멈춤: 이미 적용되었음")
+            return
+        print("별지 표 줄의 칸 가름 「 │ 」 %d개를 「 · 」로 되돌림" % fixed)
+        if write:
+            st = subprocess.run(["git", "status", "--porcelain", "data/draft2025.json"],
+                                cwd=ROOT, capture_output=True, text=True).stdout.strip()
+            if st:
+                print("멈춤: data/draft2025.json 에 커밋 전 변경이 있음 —", st)
+                sys.exit(1)
+            io.open(PATH, "w", encoding="utf-8", newline="\n").write(json.dumps(doc, ensure_ascii=False))
+            print("적었음:", PATH)
+        else:
+            print("(보기만 함. --write 로 적용)")
         return
     before_total = sum(count(n.get(f)) for n in nodes for f in FIELDS)
     rows, held_all, kept_status = [], [], []
@@ -249,10 +281,14 @@ def main():
             new = convert(s, n.get("id"), log, held)
             for why, txt in held:
                 held_all.append((label(n), f, why, txt))
+            for kind, a, b in log:
+                if kind.startswith("표 칸 가름"):
+                    held_all.append((label(n), f, "서식 표 칸 가름 기호 %d개(annexdoc 가름표)" % b, a))
             if new != s:
                 n[f] = new
                 for kind, a, b in log:
-                    rows.append((label(n), f, kind, a, b))
+                    if not kind.startswith("표 칸 가름"):
+                        rows.append((label(n), f, kind, a, b))
     after_total = sum(count(n.get(f)) for n in nodes for f in FIELDS)
 
     # 고친 것 밖은 그대로인지 확인
