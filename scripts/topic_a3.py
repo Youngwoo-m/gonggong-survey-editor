@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 """작업규정 개정안에서 고른 조만 항별 신구대조표(전문 수록, A3 가로, 쪽 번호)로 짓는다.
 「작업규정_항별_신구대조표_A3.hwpx」 와 같은 양식.
-python scripts/topic_a3.py <term|safety|safety2|level|gnss|nrtk|road> <out.hwpx>
+python scripts/topic_a3.py <term|safety|safety2|level|level2|gnss|nrtk|road> <out.hwpx>
 
   term    용어 변경 조문
   safety  안전관리 조문 (1판)
   safety2 안전관리 조문 (2판 next[0], 제234조부터 제246조까지)
-  level   공공수준점측량 조문
+  level   공공수준점측량 조문 (1판)
+  level2  공공수준점측량 조문 (2판 next[0], 제48조부터 제54조까지)
   gnss    GNSS, RTK 등이 든 조문
   nrtk    네트워크 RTK 측량 조문
   road    도로대장 작성을 위한 도로 현황측량 (2판 next[0] 의 제142조제1호, 제7호와 제152조)
@@ -108,6 +109,14 @@ elif kind == "level":
     pick = [x for x in arts if (not deleted(x) and 48 <= no(x) <= 54)
             or (deleted(x) and x.get("legacyNo") in OLD)]
     label = "공공수준점측량 조문"
+elif kind == "level2":
+    # 2판(next[0])의 제2편 제3장 공공수준점측량(제48조부터 제54조까지). 제50조제4항 틸팅나사법 관측거리
+    # 정정(2026-12-02)을 담는다. 현행 제34조부터 제37조까지, 제42조, 제43조는 삭제된 조로 함께 싣는다.
+    OLD = {"제%d조" % n for n in range(32, 44)}
+    a2 = [x for _d, x in walk(D["next"][0]["tree"]) if x.get("level") == "조" and not x.get("annexRef")]
+    pick = [x for x in a2 if (not deleted(x) and 48 <= no(x) <= 54)
+            or (deleted(x) and x.get("legacyNo") in OLD)]
+    label = "공공수준점측량 조문, 개정안 버전 2"
 elif kind == "gnss":
     # 제목이나 본문(현행 본문 포함)에 GNSS, GPS, RTK, 위성측위, 위성항법이 든 조
     pat = re.compile(r"GNSS|GPS|RTK|위성측위|위성항법")
