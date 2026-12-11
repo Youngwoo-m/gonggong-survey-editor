@@ -186,13 +186,21 @@ def check(regname, revname, tree):
     # ---------------------------------------------------------------- 6 파일
     for n in anx:
         a = n["annexRef"]
-        for k in ("hwp", "pdf"):
-            v = a.get(k)
+        # 원본은 .hwpx 로 걸고(js/ui/detail.js), 옛 자료의 .hwp 는 .hwpx 가 없을 때만 본다
+        for k in ("hwpx", "pdf"):
+            v = a.get(k) or (a.get("hwp") if k == "hwpx" else None)
             if not v:
                 add("경고", "파일없음", "%s %s 에 %s 가 걸려 있지 않다" % (
-                    a.get("gubun"), a.get("no"), k.upper()))
-            elif not v.startswith("http") and not os.path.exists(os.path.join(ROOT, v)):
+                    a.get("gubun"), a.get("no"), "HWPX(또는 HWP)" if k == "hwpx" else k.upper()))
+        for k in ("hwp", "hwpx", "pdf"):
+            v = a.get(k)
+            if v and not v.startswith("http") and not os.path.exists(os.path.join(ROOT, v)):
                 add("오류", "파일깨짐", "%s %s 의 %s 길이 가리키는 파일이 없다 — %s" % (
+                    a.get("gubun"), a.get("no"), k.upper(), v))
+        for k, v in (a.get("formSrc") or {}).items():
+            if k in ("hwp", "hwpx", "pdf") and v and not v.startswith("http") \
+                    and not os.path.exists(os.path.join(ROOT, v)):
+                add("오류", "파일깨짐", "%s %s 의 서식 원본 %s 길이 가리키는 파일이 없다 — %s" % (
                     a.get("gubun"), a.get("no"), k.upper(), v))
 
     # ---------------------------------------------------------------- 7 사유
