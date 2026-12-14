@@ -505,7 +505,30 @@ def _def_index(tree, walk):
         name = "제%s조%s(%s)" % (x.get("no"), br, x.get("title") or "")
         for t in RE_DEF_TERM.findall(x.get("body") or ""):
             idx.setdefault(re.sub(r"\s+", "", t), name)
+        for _m, t in _hangs(x.get("body")):
+            idx.setdefault("__hangs__", []).append((name, _m, _bare(t)))
     return idx
+
+
+def _moved_to(text, hangs, jo):
+    """삭제한 항의 글과 가장 닮은 항을 찾는다 → "제N조(제목)", "이 조 제N항" 또는 None"""
+    import difflib
+    a = _bare(text)
+    if len(a) < 15:
+        return None
+    best, who = 0.0, None
+    for name, mk, b in hangs:
+        if name.split("(")[0] == jo:
+            if not mk:
+                continue
+            name = "이 조 제%d항" % (CIRC.index(mk) + 1)
+        sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+        if sm.real_quick_ratio() < 0.6 or sm.quick_ratio() < 0.6:
+            continue
+        r = sm.ratio()
+        if r > best:
+            best, who = r, name
+    return who if best >= 0.6 else None
 
 
 def _del_hang_why(o, why_all, defs, jo):
@@ -514,15 +537,22 @@ def _del_hang_why(o, why_all, defs, jo):
     말하는 사유 줄, 정의를 이어받은 조의 순서로 찾고, 없으면 기본 문장을 둔다."""
     mark, text = o[0], o[1]
     n = CIRC.index(mark) + 1 if mark in CIRC else 0
-    hit = [s for s in why_all if n and str(n) in RE_HANG_REF.findall(s)]
+    hit = [s for s in why_all if n and str(n) in RE_HANG_REF.findall(s)
+           and (not re.search(r"현행 제\d+항", s) or ("현행 제%d항" % n) in s)]
     if not hit:
-        hit = [s for s in why_all if re.search(r"삭제|옮|이관|이어받|통합|정의", s)
-               and not re.search(r"제\d+조가 제\d+조가 됨", s)]
+        hit = [s for s in why_all if re.search(r"삭제|옮|이관|이어받|통합|「정의」|정의를|정의\(", s)
+               and not re.search(r"제\d+조가 제\d+조가 됨", s)
+               and all(int(k) == n for k in re.findall(r"현행 제(\d+)항", s))]
+    moved = _moved_to(text, defs.get("__hangs__") or [], jo)
+    if moved:
+        hit = [("삭제 이유: 이 항의 내용을 %s으로 옮김" % moved) if moved.startswith("이 조")
+               else ("삭제 이유: 이 항의 내용을 %s로 옮겨 그 조에서 정함" % moved)] + hit
     m = RE_DEF_TERM.search(text)
     if m:
         to = defs.get(re.sub(r"\s+", "", m.group(1)))
         if to and to.split("(")[0] != jo:
-            hit = ["삭제 이유: 「%s」의 정의를 %s로 옮겨 정의 조문에서 한꺼번에 정함" % (m.group(1), to)] + hit
+            hit = ["삭제 이유: 「%s」의 정의를 %s로 옮겨 정의 조문에서 한꺼번에 정함" % (m.group(1), to)] \
+                + [s for s in hit if not s.startswith("삭제 이유: 이 항의 내용을")]
         elif not hit:
             hit = ["삭제 이유: 「%s」의 정의를 이 조의 개별 항에 두지 아니하고 정의 조문으로 모아 정함" % m.group(1)]
     if not hit:
@@ -672,7 +702,8 @@ def build_compare(dst, tree, regname, regid, walk, reason_lines):
         for s in why_all:
             hit = next((CIRC[int(k) - 1] for k in RE_HANG_REF.findall(s)
                         if 0 < int(k) <= len(CIRC) and CIRC[int(k) - 1] in new_marks), None)
-            if hit and not deleted:
+            # 「현행 제N항」 은 현행 번호이므로 개정안의 같은 번호 항에 붙이지 아니한다
+            if hit and not deleted and not re.search(r"현행 제\d+항", s):
                 by_hang.setdefault(hit, []).append(s)
             else:
                 head_why.append(s)
