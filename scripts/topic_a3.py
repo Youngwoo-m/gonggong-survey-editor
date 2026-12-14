@@ -70,8 +70,13 @@ def walk(tree):
 
 def why_of(x):
     rs = G.reason_secs(x.get("reason"))
-    return (G.uniq(G.clean(G.pick(rs, G.SEC_WHAT)))
-            or G.uniq(G.clean(G.pick(rs, G.SEC_WHY))))
+    what = G.uniq(G.clean(G.pick(rs, G.SEC_WHAT)))
+    why = G.uniq(G.clean(G.pick(rs, G.SEC_WHY)))
+    # 삭제 행은 이어받는 조문(개정 내용)만으로는 삭제 이유가 드러나지 아니하므로
+    # 개정 사유를 「삭제 이유: 」로 앞에 붙인다 (2026-12-14 삭제 사유 규칙)
+    if deleted(x) and why and what:
+        return G.uniq(["삭제 이유: " + why[0]] + why[1:] + what)
+    return what or why
 
 
 def G_REG_BODY(jo):
