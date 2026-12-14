@@ -164,6 +164,9 @@ elif kind == "nrtk2":
             return [(olds[0], None)] + list(zip(olds[1:], news))
         return _pair1(olds, news)
     FD._pair = _pair_defshift
+    # 현행 제193조 삭제 행은 사유가 8줄(삭제 이유, 옮긴 용어, 고정점, 약칭)이라
+    # 기본 상한 6줄이면 뒤의 줄이 잘린다. 이 주제에서만 상한을 늘린다 (2026. 12. 14.)
+    FD.HEAD_WHY = 10
 elif kind == "road":
     # 2판(next[0])의 도로 현황측량 관련 두 조. 제142조는 1판에서 이미 신설된 정의 조이므로
     # 도로대장과 관련된 제1호(현행 제99조)와 신설 제7호만 견준다.
