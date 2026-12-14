@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<table id="151295917n" article="제90조(개정안)" rows="19" cols="4" source="연구진 최종안(2026. 12. 13.)" tw="34893" cw="6000,12000,9893,7000">
+  <row>
+    <cell col="0" row="0" header="1">축척</cell>
+    <cell col="1" row="0" header="1">구분</cell>
+    <cell col="2" row="0" header="1">절대정확도(신뢰도 95%)</cell>
+    <cell col="3" row="0" header="1">최대오차</cell>
+  </row>
+  <row>
+    <cell col="0" row="1" rowspan="3">1/250</cell>
+    <cell col="1" row="1">수평위치(X, Y)</cell>
+    <cell col="2" row="1">0.10m</cell>
+    <cell col="3" row="1">0.20m</cell>
+  </row>
+  <row>
+    <cell col="1" row="2">수직위치(표고점)</cell>
+    <cell col="2" row="2">0.49m</cell>
+    <cell col="3" row="2">0.98m</cell>
+  </row>
+  <row>
+    <cell col="1" row="3">수직위치(등고선)</cell>
+    <cell col="2" row="3">0.98m</cell>
+    <cell col="3" row="3">1.96m</cell>
+  </row>
+  <row>
+    <cell col="0" row="4" rowspan="3">1/500</cell>
+    <cell col="1" row="4">수평위치(X, Y)</cell>
+    <cell col="2" row="4">0.22m</cell>
+    <cell col="3" row="4">0.44m</cell>
+  </row>
+  <row>
+    <cell col="1" row="5">수직위치(표고점)</cell>
+    <cell col="2" row="5">0.49m</cell>
+    <cell col="3" row="5">0.98m</cell>
+  </row>
+  <row>
+    <cell col="1" row="6">수직위치(등고선)</cell>
+    <cell col="2" row="6">0.98m</cell>
+    <cell col="3" row="6">1.96m</cell>
+  </row>
+  <row>
+    <cell col="0" row="7" rowspan="3">1/1,000</cell>
+    <cell col="1" row="7">수평위치(X, Y)</cell>
+    <cell col="2" row="7">0.61m</cell>
+    <cell col="3" row="7">1.22m</cell>
+  </row>
+  <row>
+    <cell col="1" row="8">수직위치(표고점)</cell>
+    <cell col="2" row="8">0.65m</cell>
+    <cell col="3" row="8">1.30m</cell>
+  </row>
+  <row>
+    <cell col="1" row="9">수직위치(등고선)</cell>
+    <cell col="2" row="9">0.98m</cell>
+    <cell col="3" row="9">1.96m</cell>
+  </row>
+  <row>
+    <cell col="0" row="10" rowspan="3">1/2,500</cell>
+    <cell col="1" row="10">수평위치(X, Y)</cell>
+    <cell col="2" row="10">1.51m</cell>
+    <cell col="3" row="10">3.02m</cell>
+  </row>
+  <row>
+    <cell col="1" row="11">수직위치(표고점)</cell>
+    <cell col="2" row="11">1.29m</cell>
+    <cell col="3" row="11">2.58m</cell>
+  </row>
+  <row>
+    <cell col="1" row="12">수직위치(등고선)</cell>
+    <cell col="2" row="12">1.96m</cell>
+    <cell col="3" row="12">3.92m</cell>
+  </row>
+  <row>
+    <cell col="0" row="13" rowspan="3">1/5,000</cell>
+    <cell col="1" row="13">수평위치(X, Y)</cell>
+    <cell col="2" row="13">3.03m</cell>
+    <cell col="3" row="13">6.06m</cell>
+  </row>
+  <row>
+    <cell col="1" row="14">수직위치(표고점)</cell>
+    <cell col="2" row="14">3.25m</cell>
+    <cell col="3" row="14">6.50m</cell>
+  </row>
+  <row>
+    <cell col="1" row="15">수직위치(등고선)</cell>
+    <cell col="2" row="15">4.90m</cell>
+    <cell col="3" row="15">9.80m</cell>
+  </row>
+  <row>
+    <cell col="0" row="16" rowspan="3">1/10,000</cell>
+    <cell col="1" row="16">수평위치(X, Y)</cell>
+    <cell col="2" row="16">6.06m</cell>
+    <cell col="3" row="16">12.12m</cell>
+  </row>
+  <row>
+    <cell col="1" row="17">수직위치(표고점)</cell>
+    <cell col="2" row="17">6.53m</cell>
+    <cell col="3" row="17">13.06m</cell>
+  </row>
+  <row>
+    <cell col="1" row="18">수직위치(등고선)</cell>
+    <cell col="2" row="18">9.80m</cell>
+    <cell col="3" row="18">19.60m</cell>
+  </row>
+</table>
