@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """작업규정 개정안에서 고른 조만 항별 신구대조표(전문 수록, A3 가로, 쪽 번호)로 짓는다.
 「작업규정_항별_신구대조표_A3.hwpx」 와 같은 양식.
-python scripts/topic_a3.py <term|safety|safety2|level|level2|drone2|gnss|nrtk|road> <out.hwpx>
+python scripts/topic_a3.py <term|safety|safety2|level|level2|drone2|gnss|nrtk|nrtk2|road> <out.hwpx>
 
   term    용어 변경 조문
   safety  안전관리 조문 (1판)
@@ -10,7 +10,8 @@ python scripts/topic_a3.py <term|safety|safety2|level|level2|drone2|gnss|nrtk|ro
   level2  공공수준점측량 조문 (2판 next[0], 제48조부터 제54조까지)
   drone2  드론레이저측량 조문 (2판 next[0], 제119조부터 제133조까지)
   gnss    GNSS, RTK 등이 든 조문
-  nrtk    네트워크 RTK 측량 조문
+  nrtk    네트워크 RTK 측량 조문 (1판)
+  nrtk2   네트워크 RTK 측량 조문 (2판 next[0], 제69조부터 제87조까지와 제37조, 제169조, 삭제된 현행 제192조, 제193조)
   road    도로대장 작성을 위한 도로 현황측량 (2판 next[0] 의 제142조제1호, 제7호와 제152조)
 
 만든 뒤 hwpx 스킬의 fix_namespaces.py, validate_hwpx_package.py, hancom_worker.py --pdf 로
@@ -140,6 +141,24 @@ elif kind == "nrtk":
             or (deleted(x) and x.get("legacyNo") in OLD)
             or pat.search(chr(10).join((x.get(k) or "") for k in ("title", "body", "wasBody")))]
     label = "네트워크 RTK 측량 조문"
+elif kind == "nrtk2":
+    # 버전 2(next[0])의 제2편 제5장 네트워크 RTK 측량(제69조부터 제87조까지), 삭제된 현행 제192조와 제193조,
+    # 이 장을 가리키는 제37조와 네트워크 RTK 측량을 쓰는 제169조. 제87조는 2026-12-14 성과패키지 정비(54c3331)를 담음
+    a2 = [x for _d, x in walk(D["next"][0]["tree"]) if x.get("level") == "조" and not x.get("annexRef")]
+    pick = [x for x in a2 if (not deleted(x) and (69 <= no(x) <= 87 or no(x) in (37, 169)))
+            or (deleted(x) and x.get("legacyNo") in ("제192조", "제193조"))]
+    pick.sort(key=lambda x: (bool(deleted(x)), no(x)))
+    assert len(pick) == 23, len(pick)
+    label = "네트워크 RTK 측량 조문, 개정안 버전 2"
+    # 현행 제1항이 정의 문장이어서 정의 조로 옮겨지고 항이 하나씩 당겨진 조(현행 제199조, 제116조)는
+    # 같은 항 번호끼리 짝지으면 한 칸씩 어긋나므로, 현행 제1항을 삭제 행으로 두고 나머지를 차례로 짝지음
+    _pair1 = FD._pair
+    def _pair_defshift(olds, news):
+        if (len(olds) == len(news) + 1 and olds
+                and re.match(r'①\s*"[^"]+"\s*(이)?란', olds[0][1])):
+            return [(olds[0], None)] + list(zip(olds[1:], news))
+        return _pair1(olds, news)
+    FD._pair = _pair_defshift
 elif kind == "road":
     # 2판(next[0])의 도로 현황측량 관련 두 조. 제142조는 1판에서 이미 신설된 정의 조이므로
     # 도로대장과 관련된 제1호(현행 제99조)와 신설 제7호만 견준다.
