@@ -490,6 +490,47 @@ def _hangs(body):
     return [(m, t) for m, t in out if t.strip()]
 
 
+RE_DEF_TERM = re.compile(r'["“]([^"”]+)["”]\s*(?:이)?란')
+
+
+def _def_index(tree, walk):
+    """개정안의 정의 조문 → {용어: "제N조(제목)"} —— 삭제한 항이 정의였으면
+    그 정의를 이어받은 조를 찾는 데 쓴다."""
+    idx = {}
+    for _d, x in walk(tree):
+        if x.get("level") != "조" or x.get("annexRef") or x.get("status") == "삭제" \
+                or x.get("isDeleted"):
+            continue
+        br = "의%s" % x["branch"] if x.get("branch") else ""
+        name = "제%s조%s(%s)" % (x.get("no"), br, x.get("title") or "")
+        for t in RE_DEF_TERM.findall(x.get("body") or ""):
+            idx.setdefault(re.sub(r"\s+", "", t), name)
+    return idx
+
+
+def _del_hang_why(o, why_all, defs, jo):
+    """삭제한 항의 행에 적을 개정 사유 (2026-12-14 삭제 사유 규칙: 삭제 행도
+    개정 사유 칸을 비우지 아니한다). 그 항을 가리키는 사유 줄, 삭제나 이관을
+    말하는 사유 줄, 정의를 이어받은 조의 순서로 찾고, 없으면 기본 문장을 둔다."""
+    mark, text = o[0], o[1]
+    n = CIRC.index(mark) + 1 if mark in CIRC else 0
+    hit = [s for s in why_all if n and str(n) in RE_HANG_REF.findall(s)]
+    if not hit:
+        hit = [s for s in why_all if re.search(r"삭제|옮|이관|이어받|통합|정의", s)
+               and not re.search(r"제\d+조가 제\d+조가 됨", s)]
+    m = RE_DEF_TERM.search(text)
+    if m:
+        to = defs.get(re.sub(r"\s+", "", m.group(1)))
+        if to and to.split("(")[0] != jo:
+            hit = ["삭제 이유: 「%s」의 정의를 %s로 옮겨 정의 조문에서 한꺼번에 정함" % (m.group(1), to)] + hit
+        elif not hit:
+            hit = ["삭제 이유: 「%s」의 정의를 이 조의 개별 항에 두지 아니하고 정의 조문으로 모아 정함" % m.group(1)]
+    if not hit:
+        hit = ["삭제 이유: 현행 %s를 삭제함. 내용의 정리는 이 조의 개정 사유와 같음"
+               % ("제%d항" % n if n else "본문")]
+    return hit[:HANG_WHY]
+
+
 def _bare(t):
     t = t.strip()
     return re.sub(r"\s+", " ", t[1:] if t[:1] in CIRC else t).strip()
@@ -582,6 +623,7 @@ def build_compare(dst, tree, regname, regid, walk, reason_lines):
     why_proto = why_proto.replace('paraPrIDRef="%s"' % pid,
                                   'paraPrIDRef="%s"' % _hanging(f, pid, 1500), 1)
     reg = _reg_index(regid)
+    defs = _def_index(tree, walk)
 
     # 본으로 뜬 문단의 글자모양은 굵다 —— 양식에서 그 자리가 소제목이라
     # 그렇다. 본문은 보통 글씨(개정 사유 칸의 글자모양)로 맞춘다.
@@ -713,7 +755,8 @@ def build_compare(dst, tree, regname, regid, walk, reason_lines):
                     pn[0] = [(red if nw[0] != o[0] else None, nw[0]), (None, " ")] + pn[0]
                 add(paras(0, po), paras(1, pn), by_hang.get(nw[0], [])[:HANG_WHY])
             elif o:
-                add(text_paras(0, o[1]), text_paras(1, (o[0] + " " if o[0] else "") + "<삭 제>", red), [])
+                add(text_paras(0, o[1]), text_paras(1, (o[0] + " " if o[0] else "") + "<삭 제>", red),
+                    _del_hang_why(o, why_all, defs, jo))
             else:
                 add(text_paras(0, "<신 설>"), text_paras(1, nw[1], red),
                     by_hang.get(nw[0], [])[:HANG_WHY])
