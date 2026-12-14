@@ -3,7 +3,7 @@ r"""개정안 2판 제38조와 제51조의 개정 사유에 삭제한 제1항의
 
   계기 : 2026. 12. 14. 사용자 지시. 삭제하는 항도 개정 사유에 삭제 이유를 적고, 내용을 이어받는
          조문이 있으면 밝히는 규칙에 따라 「용어 정의(...)를 『정의』 조문으로 이동」에 받는 조문의
-         번호를 넣는다.
+         번호를 넣는다. 사유 줄은 현행 번호임을 밝혀 「현행 제1항」으로 적는다.
          - 제38조(공공삼각점측량 관측) 현행 제24조제1항: 제35조(정의) 제2호로 옮김
          - 제51조(공공수준점측량 관측) 현행 제38조제1항: 제48조(정의) 제1호로 옮김
   자료 : data\draft2025.json 의 next[0](2판)만 고친다. 받는 조문의 번호와 호는 실행할 때 본문으로 확인한다.
@@ -54,13 +54,18 @@ def main():
         assert re.search(r"(^|\n)%d\. \"%s\"이란" % (ho, re.escape(term)), d["body"]), \
             "제%d조제%d호에 「%s」 정의가 없음" % (dno, ho, term)
         n = article(tree, no)
-        old = "* 용어 정의(%s)를 「정의」 조문으로 이동." % term
-        new = "* 제1항의 용어 정의(%s)를 제%d조(정의) 제%d호로 옮기고 제1항을 삭제함." % (term, dno, ho)
+        # 처음 적용(dbd2c12)은 「제1항」으로 적었으나, 생성기가 이를 개정안 제1항 행에도 붙이므로
+        # 현행 번호임을 밝혀 「현행 제1항」으로 고친다.
+        olds = ["* 용어 정의(%s)를 「정의」 조문으로 이동." % term,
+                "* 제1항의 용어 정의(%s)를 제%d조(정의) 제%d호로 옮기고 제1항을 삭제함." % (term, dno, ho)]
+        new = "* 현행 제1항의 용어 정의(%s)를 제%d조(정의) 제%d호로 옮기고 현행 제1항을 삭제함." % (term, dno, ho)
         if new in n["reason"]:
             print("제%d조: 이미 적용되었음" % no)
             done += 1
             continue
-        assert n["reason"].count(old) == 1, "제%d조 사유: %d곳" % (no, n["reason"].count(old))
+        old = [o for o in olds if n["reason"].count(o) == 1]
+        assert len(old) == 1, "제%d조 사유에서 고칠 줄을 찾지 못함" % no
+        old = old[0]
         n["reason"] = n["reason"].replace(old, new)
         print("제%d조 %s: %s" % (no, n["title"], new))
     if done == len(ITEMS):
