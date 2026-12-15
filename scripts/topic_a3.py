@@ -11,7 +11,7 @@ python scripts/topic_a3.py <term|safety|safety2|level|level2|drone2|gnss|nrtk|nr
   drone2  드론레이저측량 조문 (2판 next[0], 제119조부터 제133조까지)
   gnss    GNSS, RTK 등이 든 조문
   nrtk    네트워크 RTK 측량 조문 (1판)
-  nrtk2   네트워크 RTK 측량 조문 (2판 next[0], 제69조부터 제87조까지와 제37조, 제169조, 삭제된 현행 제192조, 제193조)
+  nrtk2   네트워크 RTK 측량 조문 (버전 2 next[0], 제69조부터 제87조까지와 제37조, 제169조, 삭제된 현행 제192조, 제193조)
   road    도로대장 작성을 위한 도로 현황측량 (2판 next[0] 의 제142조제1호, 제7호와 제152조)
 
 만든 뒤 hwpx 스킬의 fix_namespaces.py, validate_hwpx_package.py, hancom_worker.py --pdf 로
@@ -154,7 +154,8 @@ elif kind == "nrtk2":
             or (deleted(x) and x.get("legacyNo") in ("제192조", "제193조"))]
     pick.sort(key=lambda x: (bool(deleted(x)), no(x)))
     assert len(pick) == 23, len(pick)
-    label = "네트워크 RTK 측량 조문, 개정안 버전 2"
+    # 발주처 검토자료에는 「개정안 버전 2」 대신 「개정안」으로 씀 (2026. 12. 15.)
+    label = "네트워크 RTK 측량 조문, 개정안"
     # 현행 제1항이 정의 문장이어서 정의 조로 옮겨지고 항이 하나씩 당겨진 조(현행 제199조, 제116조)는
     # 같은 항 번호끼리 짝지으면 한 칸씩 어긋나므로, 현행 제1항을 삭제 행으로 두고 나머지를 차례로 짝지음
     _pair1 = FD._pair
