@@ -4,15 +4,15 @@
 python scripts/topic_a3.py <term|safety|safety2|level|level2|drone2|gnss|nrtk|nrtk2|road> <out.hwpx>
 
   term    용어 변경 조문
-  safety  안전관리 조문 (1판)
-  safety2 안전관리 조문 (2판 next[0], 제234조부터 제246조까지)
-  level   공공수준점측량 조문 (1판)
-  level2  공공수준점측량 조문 (2판 next[0], 제48조부터 제54조까지)
+  safety  안전관리 조문 (버전 1)
+  safety2 안전관리 조문 (버전 2 next[0], 제234조부터 제246조까지)
+  level   공공수준점측량 조문 (버전 1)
+  level2  공공수준점측량 조문 (버전 2 next[0], 제48조부터 제54조까지)
   drone2  드론레이저측량 조문 (버전 2 next[0], 제119조부터 제133조까지)
   gnss    GNSS, RTK 등이 든 조문
-  nrtk    네트워크 RTK 측량 조문 (1판)
+  nrtk    네트워크 RTK 측량 조문 (버전 1)
   nrtk2   네트워크 RTK 측량 조문 (버전 2 next[0], 제69조부터 제87조까지와 제37조, 제169조, 삭제된 현행 제192조, 제193조)
-  road    도로대장 작성을 위한 도로 현황측량 (2판 next[0] 의 제142조제1호, 제7호와 제152조)
+  road    도로대장 작성을 위한 도로 현황측량 (버전 2 next[0] 의 제142조제1호, 제7호와 제152조)
 
 만든 뒤 hwpx 스킬의 fix_namespaces.py, validate_hwpx_package.py, hancom_worker.py --pdf 로
 후처리와 검사를 한다."""
@@ -110,7 +110,8 @@ elif kind == "safety2":
     a2 = [x for _d, x in walk(D["next"][0]["tree"]) if x.get("level") == "조" and not x.get("annexRef")]
     pick = [x for x in a2 if (not deleted(x) and 234 <= no(x) <= 246)
             or (deleted(x) and x.get("legacyNo") in OLD)]
-    label = "안전관리 조문, 개정안 2버전"
+    # 발주처 검토자료에는 「개정안 버전 2」 대신 「개정안」으로 씀 (2026. 12. 15.)
+    label = "안전관리 조문, 개정안"
 elif kind == "level":
     OLD = {"제%d조" % n for n in range(32, 44)}       # 현행 제2편 제3장 공공수준점측량
     pick = [x for x in arts if (not deleted(x) and 48 <= no(x) <= 54)
@@ -123,7 +124,8 @@ elif kind == "level2":
     a2 = [x for _d, x in walk(D["next"][0]["tree"]) if x.get("level") == "조" and not x.get("annexRef")]
     pick = [x for x in a2 if (not deleted(x) and 48 <= no(x) <= 54)
             or (deleted(x) and x.get("legacyNo") in OLD)]
-    label = "공공수준점측량 조문, 개정안 버전 2"
+    # 발주처 검토자료에는 「개정안 버전 2」 대신 「개정안」으로 씀 (2026. 12. 15.)
+    label = "공공수준점측량 조문, 개정안"
 elif kind == "drone2":
     # 2판(next[0])의 제4편 3차원 공간정보 구축 제1장부터 제3장까지(제119조부터 제133조까지).
     # 제3장 무인비행장치 레이저측량 8개 조(제126조부터 제133조까지)는 2026-12-10 신설
