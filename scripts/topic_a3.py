@@ -8,7 +8,7 @@ python scripts/topic_a3.py <term|safety|safety2|level|level2|drone2|gnss|nrtk|nr
   safety2 안전관리 조문 (2판 next[0], 제234조부터 제246조까지)
   level   공공수준점측량 조문 (1판)
   level2  공공수준점측량 조문 (2판 next[0], 제48조부터 제54조까지)
-  drone2  드론레이저측량 조문 (2판 next[0], 제119조부터 제133조까지)
+  drone2  드론레이저측량 조문 (버전 2 next[0], 제119조부터 제133조까지)
   gnss    GNSS, RTK 등이 든 조문
   nrtk    네트워크 RTK 측량 조문 (1판)
   nrtk2   네트워크 RTK 측량 조문 (버전 2 next[0], 제69조부터 제87조까지와 제37조, 제169조, 삭제된 현행 제192조, 제193조)
@@ -130,7 +130,8 @@ elif kind == "drone2":
     a2 = [x for _d, x in walk(D["next"][0]["tree"]) if x.get("level") == "조" and not x.get("annexRef")]
     pick = [x for x in a2 if not deleted(x) and 119 <= no(x) <= 133]
     assert len(pick) == 15, len(pick)
-    label = "드론레이저측량 관련 조문, 개정안 버전 2"
+    # 발주처 검토자료에는 「개정안 버전 2」 대신 「개정안」으로 씀 (2026. 12. 15.)
+    label = "드론레이저측량 관련 조문, 개정안"
 elif kind == "gnss":
     # 제목이나 본문(현행 본문 포함)에 GNSS, GPS, RTK, 위성측위, 위성항법이 든 조
     pat = re.compile(r"GNSS|GPS|RTK|위성측위|위성항법")
