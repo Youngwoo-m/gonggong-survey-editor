@@ -616,6 +616,16 @@ HEAD_WHY = 6        # 조 머리 행에 싣는 사유 줄 수
 HANG_WHY = 4        # 항 행마다 싣는 사유 줄 수
 
 
+def _solid_border(f):
+    """양식 header 에서 사방이 가는 실선인 테두리 번호를 찾는다(없으면 None)"""
+    h = getattr(f, "hdr", "")
+    for m in re.finditer(r'<hh:borderFill id="(\d+)".*?</hh:borderFill>', h, re.S):
+        sides = re.findall(r'<hh:(left|right|top|bottom)Border type="([A-Z_]+)" width="([^"]+)"', m.group(0))
+        if len(sides) == 4 and all(t == "SOLID" and w == "0.12 mm" for _s, t, w in sides):
+            return m.group(1)
+    return None
+
+
 def build_compare(dst, tree, regname, regid, walk, reason_lines):
     """신구대조표를 양식에 얹는다 → (만든 파일 길, 대조한 조 수)
 
@@ -643,6 +653,13 @@ def build_compare(dst, tree, regname, regid, walk, reason_lines):
     head_row = trs[0]
     plain = next((t for t in trs[1:] if "<hp:tbl " not in t), trs[1])
     data = FF.RowProto(plain)
+    # 양식의 첫 본문 행은 머리 행과 맞닿아 위 선이 이중선이다. 그 행을 본으로 모든 행을
+    # 찍으면 항마다 이중선이 생기므로, 본의 칸 테두리를 양식의 가는 실선(사방 0.12 mm)으로
+    # 바꾼다. 이중선은 머리 행 아래에만 남는다 (2026. 12. 18.)
+    solid = _solid_border(f)
+    if solid:
+        data.tcs = [re.sub(r'borderFillIDRef="\d+"', 'borderFillIDRef="%s"' % solid, tc, count=1)
+                    for tc in data.tcs]
     body_char = re.search(r'charPrIDRef="(\d+)"', data.para_proto(2)).group(1)
     head_char = re.search(r'charPrIDRef="(\d+)"', head_row).group(1)
     red = f.new_charpr(body_char, textColor="#FF0000")
