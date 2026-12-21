@@ -14,7 +14,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PS1 = os.path.join(HERE, "hwp2pdf.ps1")
 
 
-def render(paths, outdir=None, also_hwp=False, quiet=False):
+def _decode(b):
+    if not b:
+        return ""
+    try:
+        return b.decode("utf-8")
+    except UnicodeDecodeError:
+        return b.decode("cp949", errors="replace")
+
+
+def render(paths,outdir=None, also_hwp=False, quiet=False):
     """돌려주는 것 — {이름: 쪽수} 와 실패한 것들의 목록"""
     paths = [os.path.abspath(p) for p in paths]
     if not paths:
@@ -28,8 +37,12 @@ def render(paths, outdir=None, also_hwp=False, quiet=False):
         args += ["-OutDir", os.path.abspath(outdir)]
     if also_hwp:
         args += ["-AlsoHwp"]
-    r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    r = subprocess.run(args, capture_output=True)
     os.unlink(lst)
+    # PowerShell 은 콘솔 코드 페이지(한국어 Windows 는 cp949)로 내보낸다.
+    # utf-8 로만 풀면 「별지5」 같은 한글 이름이 깨져 쪽수 찾기가 빗나가고
+    # 부르는 쪽이 기본값 1쪽을 적었다 (2026-12-21)
+    r.stdout, r.stderr = _decode(r.stdout), _decode(r.stderr)
 
     pages, bad = {}, []
     for ln in (r.stdout or "").splitlines():

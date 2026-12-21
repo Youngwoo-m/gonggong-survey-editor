@@ -168,7 +168,12 @@ if __name__ == "__main__":
                 j["annexRef"].pop("hwp", None)
                 j["annexRef"]["pdf"] = rel + ".pdf"
                 j["annexRef"]["gen"] = True          # 본문 글로 지은 것임을 밝힌다
-                j["annexRef"]["pages"] = pages.get(j["base"], 1)
+                # 쪽수를 못 받았으면 1 로 덮지 아니하고 있던 값을 둔다 (2026-12-21)
+                if j["base"] in pages:
+                    j["annexRef"]["pages"] = pages[j["base"]]
+                else:
+                    print("      쪽수 모름 %s — 있던 값 %s 을 둔다"
+                          % (j["base"], j["annexRef"].get("pages")))
                 n += 1
             io.open(path, "w", encoding="utf-8", newline="\n").write(
                 json.dumps(doc, ensure_ascii=False))
